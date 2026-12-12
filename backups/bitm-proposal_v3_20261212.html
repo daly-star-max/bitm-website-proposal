@@ -1,0 +1,616 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>비트엠 BITM · Newsync 모니터 쇼핑 | 리뉴얼 시안</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet" />
+<link rel="stylesheet" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { background: #000; overflow-x: clip; scroll-behavior: smooth; }
+  body { font-family: "Pretendard Variable", Pretendard, -apple-system, "Malgun Gothic", sans-serif; color: #fff; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+  :focus-visible { outline: 2px solid #fff; outline-offset: 3px; border-radius: 4px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font-family: inherit; cursor: pointer; background: none; border: none; color: inherit; }
+  input { font-family: inherit; }
+  .serif-i { font-family: "Instrument Serif", serif; font-style: italic; font-weight: 400; color: rgba(255,255,255,.65); }
+
+  .liquid-glass {
+    background: rgba(255,255,255,.01); background-blend-mode: luminosity;
+    backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); border: none;
+    box-shadow: inset 0 1px 1px rgba(255,255,255,.1); position: relative; overflow: hidden;
+  }
+  .liquid-glass::before {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; padding: 1.4px;
+    background: linear-gradient(180deg, rgba(255,255,255,.45) 0%, rgba(255,255,255,.15) 20%, rgba(255,255,255,0) 40%, rgba(255,255,255,0) 60%, rgba(255,255,255,.15) 80%, rgba(255,255,255,.45) 100%);
+    -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+    -webkit-mask-composite: xor; mask-composite: exclude; pointer-events: none;
+  }
+  .reveal { opacity: 1; transform: none; }
+  .ghost-word {
+    position: absolute; top: 8px; right: 0; z-index: 0; pointer-events: none; user-select: none;
+    font-size: clamp(72px, 13vw, 168px); font-weight: 800; letter-spacing: -.04em; line-height: 1;
+    color: transparent; -webkit-text-stroke: 1px rgba(255,255,255,.09);
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; position: relative; }
+  section { padding-left: 24px; padding-right: 24px; }
+
+  /* ===== NAV ===== */
+  .nav-wrap { position: fixed; top: 0; left: 0; right: 0; z-index: 50; padding: 20px 24px; }
+  .nav { max-width: 1024px; margin: 0 auto; border-radius: 9999px; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; }
+  .nav-left { display: flex; align-items: center; }
+  .logo { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 700; letter-spacing: .04em; }
+  .logo small { font-family: "Instrument Serif", serif; font-style: italic; font-weight: 400; color: rgba(255,255,255,.55); font-size: 15px; letter-spacing: 0; }
+  .nav-links { display: flex; gap: 28px; margin-left: 32px; }
+  .nav-links a { font-size: 14px; font-weight: 500; color: rgba(255,255,255,.8); transition: color .2s; }
+  .nav-links a:hover { color: #fff; }
+  .nav-right { display: flex; align-items: center; gap: 14px; }
+  .cart-btn { position: relative; border-radius: 9999px; padding: 9px 12px; display: flex; align-items: center; }
+  .cart-count {
+    position: absolute; top: 2px; right: 2px; min-width: 18px; height: 18px; padding: 0 4px;
+    border-radius: 9999px; background: #fff; color: #000; font-size: 11px; font-weight: 700;
+    display: none; align-items: center; justify-content: center;
+  }
+  .cart-count.on { display: flex; }
+  .nav-login { border-radius: 9999px; padding: 8px 22px; font-size: 14px; font-weight: 500; }
+
+  /* ===== HERO ===== */
+  .hero { position: relative; padding: 140px 24px 64px; overflow: hidden; }
+  .hero .glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at top right, rgba(255,255,255,.05) 0%, transparent 55%), radial-gradient(ellipse at top left, rgba(255,255,255,.03) 0%, transparent 60%); }
+  .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 44px; align-items: center; }
+  @media (min-width: 900px) { .hero-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); } }
+  .eyebrow { display: inline-block; font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.5); border: 1px solid rgba(255,255,255,.18); border-radius: 9999px; padding: 7px 14px; margin-bottom: 22px; }
+  .hero h1 { font-size: clamp(36px, 5.4vw, 64px); line-height: 1.04; letter-spacing: -.04em; font-weight: 800; }
+  .hero h1 .serif-i { font-size: 1.28em; letter-spacing: -.01em; }
+  .hero-sub { margin-top: 18px; font-size: 16px; line-height: 1.7; color: rgba(255,255,255,.6); max-width: 520px; }
+  .search-pill { display: flex; align-items: center; gap: 12px; max-width: 520px; border-radius: 9999px; padding: 8px 8px 8px 22px; margin-top: 28px; }
+  .search-pill input { flex: 1; min-width: 0; background: transparent; border: none; outline: none; color: #fff; font-size: 15px; }
+  .search-pill input::placeholder { color: rgba(255,255,255,.4); }
+  .search-btn { flex-shrink: 0; width: 44px; height: 44px; border-radius: 9999px; background: #fff; color: #000; display: flex; align-items: center; justify-content: center; }
+  .quick-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .chip { font-size: 13px; font-weight: 500; color: rgba(255,255,255,.75); border: 1px solid rgba(255,255,255,.16); border-radius: 9999px; padding: 8px 14px; transition: all .2s; }
+  .chip:hover { background: rgba(255,255,255,.08); color: #fff; }
+  .hero-stats { display: flex; gap: 36px; margin-top: 36px; }
+  .hero-stats .num { font-size: 24px; font-weight: 700; letter-spacing: -.02em; }
+  .hero-stats .lbl { font-size: 12px; color: rgba(255,255,255,.45); margin-top: 2px; }
+
+  .hero-visual { position: relative; }
+  .hero-ghost {
+    position: absolute; top: -52px; right: -6px; z-index: 0; pointer-events: none; user-select: none;
+    font-size: clamp(64px, 9vw, 118px); font-weight: 800; letter-spacing: -.04em; line-height: 1;
+    color: transparent; -webkit-text-stroke: 1.5px rgba(255,255,255,.22);
+  }
+  .hero-visual .hero-card { position: relative; z-index: 1; }
+  .hero-card { border-radius: 28px; overflow: hidden; background: #fff; aspect-ratio: 1/1; position: relative; }
+  .hero-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: opacity .45s ease; }
+  .hero-card img.fading { opacity: 0; }
+  .hero-info {
+    position: absolute; left: 16px; right: 16px; bottom: 16px; border-radius: 18px; padding: 16px 20px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    background: rgba(0,0,0,.78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  }
+  .hero-info .p-name { font-size: 15px; font-weight: 600; }
+  .hero-info .p-spec { font-size: 12px; color: rgba(255,255,255,.55); margin-top: 3px; }
+  .hero-info .p-price { font-size: 17px; font-weight: 700; white-space: nowrap; }
+  .hero-dots { display: flex; justify-content: center; gap: 8px; margin-top: 16px; }
+  .dot { width: 8px; height: 8px; border-radius: 9999px; background: rgba(255,255,255,.25); transition: all .25s; padding: 0; }
+  .dot.active { background: #fff; width: 26px; }
+  .hero-badge { position: absolute; top: 16px; left: 16px; z-index: 2; background: #000; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .08em; border-radius: 9999px; padding: 7px 13px; }
+
+  /* ===== CATEGORY STRIP ===== */
+  .cat-strip { padding-top: 8px; padding-bottom: 8px; }
+  .cat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+  @media (min-width: 768px) { .cat-grid { grid-template-columns: repeat(4, 1fr); } }
+  .cat-card { border-radius: 20px; padding: 22px; display: block; transition: background .2s; }
+  .cat-card:hover { background: rgba(255,255,255,.05); }
+  .cat-card .c-name { font-size: 17px; font-weight: 700; }
+  .cat-card .c-count { font-size: 13px; color: rgba(255,255,255,.5); margin-top: 6px; }
+  .cat-card .c-go { font-size: 13px; font-weight: 600; margin-top: 14px; color: rgba(255,255,255,.85); }
+
+  /* ===== PRODUCT GRID ===== */
+  .products { padding-top: 72px; padding-bottom: 40px; position: relative; }
+  .prod-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 26px; }
+  .prod-head h2 { font-size: clamp(26px, 4vw, 40px); font-weight: 700; letter-spacing: -.02em; }
+  .prod-head .sub { font-size: 14px; color: rgba(255,255,255,.45); margin-top: 8px; }
+  .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+  .filter-btn { border-radius: 9999px; padding: 10px 18px; font-size: 14px; font-weight: 500; color: rgba(255,255,255,.7); transition: all .2s; }
+  .filter-btn:hover { color: #fff; }
+  .filter-btn.active { background: #fff; color: #000; }
+  .filter-btn.active.liquid-glass::before { display: none; }
+  .result-info { font-size: 13px; color: rgba(255,255,255,.45); margin-bottom: 18px; }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 1024px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 1280px) { .grid { grid-template-columns: repeat(4, 1fr); } }
+  .card { border-radius: 22px; display: flex; flex-direction: column; animation: cardIn .5s ease both; }
+  @keyframes cardIn { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+  .card:hover { background: rgba(255,255,255,.045); }
+  .card-img { position: relative; background: #fff; border-radius: 22px 22px 0 0; overflow: hidden; aspect-ratio: 1/1; }
+  .card-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s ease; }
+  .card:hover .card-img img { transform: scale(1.05); }
+  .tag { position: absolute; top: 12px; left: 12px; font-size: 11px; font-weight: 700; letter-spacing: .06em; border-radius: 9999px; padding: 5px 11px; color: #fff; }
+  .tag.gaming { background: #000; }
+  .tag.hires { background: #3b5bdb; }
+  .tag.slim { background: #111827; border: 1px solid rgba(255,255,255,.35); }
+  .card-body { padding: 18px 20px 20px; display: flex; flex-direction: column; flex: 1; }
+  .card-name { font-size: 15.5px; font-weight: 650; line-height: 1.45; letter-spacing: -.015em; min-height: 44px; }
+  .card-spec { font-size: 13px; color: rgba(255,255,255,.55); margin-top: 6px; letter-spacing: -.01em; }
+  .card-price { font-size: 20px; font-weight: 750; margin-top: 12px; letter-spacing: -.02em; }
+  .card-price span { font-size: 13px; font-weight: 500; color: rgba(255,255,255,.45); }
+  .card-btns { display: flex; gap: 8px; margin-top: 16px; }
+  .btn-detail { flex: 1; text-align: center; border-radius: 9999px; padding: 11px 0; font-size: 14px; font-weight: 600; background: #fff; color: #000; display: block; }
+  .btn-cart { flex: 1; border-radius: 9999px; padding: 11px 0; font-size: 14px; font-weight: 600; text-align: center; transition: background .2s, border-color .2s; border: 1px solid rgba(255,255,255,.25) !important; background: transparent !important; box-shadow: none !important; }
+  .btn-cart::before { display: none; }
+  .btn-cart:hover { border-color: rgba(255,255,255,.6) !important; }
+  .btn-cart.added { background: #fff; color: #000; }
+  .empty { grid-column: 1/-1; text-align: center; padding: 72px 20px; color: rgba(255,255,255,.5); font-size: 15px; border-radius: 22px; }
+  .more-row { text-align: center; margin-top: 36px; }
+
+  /* ===== SPOTLIGHT ===== */
+  .spotlight { padding-top: 96px; padding-bottom: 96px; position: relative; }
+  .spot-glow { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at center, rgba(255,255,255,.03) 0%, transparent 60%); }
+  .spot-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 40px; align-items: center; }
+  @media (min-width: 900px) { .spot-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+  .spot-img { border-radius: 28px; overflow: hidden; background: #fff; aspect-ratio: 1/1; }
+  .spot-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .spot-copy .label { font-size: 12px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: rgba(255,255,255,.45); }
+  .spot-copy h2 { font-size: clamp(28px, 4vw, 42px); font-weight: 700; letter-spacing: -.02em; line-height: 1.2; margin-top: 14px; }
+  .spec-list { margin-top: 26px; border-top: 1px solid rgba(255,255,255,.12); }
+  .spec-list li { display: flex; justify-content: space-between; gap: 16px; padding: 14px 2px; border-bottom: 1px solid rgba(255,255,255,.08); font-size: 15px; list-style: none; }
+  .spec-list .k { color: rgba(255,255,255,.5); }
+  .spec-list .v { font-weight: 600; text-align: right; }
+  .spot-btns { display: flex; gap: 10px; margin-top: 28px; flex-wrap: wrap; }
+  .btn-white { border-radius: 9999px; background: #fff; color: #000; font-weight: 600; font-size: 15px; padding: 14px 28px; }
+  .btn-glass { border-radius: 9999px; font-weight: 600; font-size: 15px; padding: 14px 28px; }
+
+  /* ===== SUPPORT STRIP ===== */
+  .support { padding-bottom: 96px; }
+  .sup-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
+  @media (min-width: 768px) { .sup-grid { grid-template-columns: repeat(3, 1fr); } }
+  .sup-card { border-radius: 20px; padding: 26px; display: block; transition: background .2s; }
+  .sup-card:hover { background: rgba(255,255,255,.05); }
+  .sup-card h3 { font-size: 17px; font-weight: 700; }
+  .sup-card p { font-size: 14px; line-height: 1.65; color: rgba(255,255,255,.55); margin-top: 8px; }
+
+  footer { padding: 56px 24px 44px; border-top: 1px solid rgba(255,255,255,.08); }
+  .foot-wrap { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+  @media (min-width: 768px) { .foot-wrap { flex-direction: row; justify-content: space-between; align-items: flex-start; } }
+  .foot-info { font-size: 13px; line-height: 1.9; color: rgba(255,255,255,.45); }
+  .foot-badge { font-size: 12px; color: rgba(255,255,255,.35); }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 28px; transform: translate(-50%, 80px); z-index: 60;
+    border-radius: 9999px; padding: 14px 24px; font-size: 14px; font-weight: 600;
+    transition: transform .35s cubic-bezier(.2,.9,.3,1.2); white-space: nowrap;
+  }
+  .toast.show { transform: translate(-50%, 0); }
+
+  @media (max-width: 767px) { .nav-links { display: none; } }
+</style>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav class="nav-wrap">
+  <div class="nav liquid-glass">
+    <div class="nav-left">
+      <a class="logo" href="#">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+        BITM <small>Newsync</small>
+      </a>
+      <div class="nav-links">
+        <a href="#products">모니터 쇼핑</a>
+        <a href="#spotlight">대표 제품</a>
+        <a href="#categories">카테고리</a>
+        <a href="#support">고객지원</a>
+      </div>
+    </div>
+    <div class="nav-right">
+      <button class="cart-btn liquid-glass" id="cartBtn" aria-label="장바구니">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/></svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+      <a class="nav-login liquid-glass" href="https://www.bitm.co.kr/shop/list.php?ca_id=10" target="_blank" rel="noopener">쇼핑몰</a>
+    </div>
+  </div>
+</nav>
+
+<!-- ===== HERO ===== -->
+<header class="hero">
+  <div class="glow"></div>
+  <div class="wrap hero-grid">
+    <div>
+      <h1>직접 보고 고르는<br /><span class="serif-i">monitor</span> 쇼핑</h1>
+      <p class="hero-sub">비트엠 쇼핑몰에서 판매 중인 Newsync 모니터를 실제 사진과 스펙, 가격으로 비교하세요. 모델을 검색하거나 카테고리를 골라 맞는 화면을 찾으면 됩니다.</p>
+      <form class="search-pill liquid-glass" id="searchForm">
+        <input type="text" id="searchInput" placeholder="모델명 검색 — 예: P25G380, 324QHD, 4K" aria-label="모니터 모델 검색" />
+        <button class="search-btn" type="submit" aria-label="검색">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+      </form>
+      <div class="quick-chips">
+        <button class="chip" type="button" data-goto-filter="gaming">380Hz 게이밍</button>
+        <button class="chip" type="button" data-goto-filter="hires">4K 고해상도</button>
+        <button class="chip" type="button" data-goto-filter="slim">슬림·오피스</button>
+        <button class="chip" type="button" data-goto-search="화이트">화이트 모델</button>
+      </div>
+      <div class="hero-stats">
+        <div><div class="num">172종</div><div class="lbl">게이밍 모니터</div></div>
+        <div><div class="num">81종</div><div class="lbl">고해상도 모니터</div></div>
+        <div><div class="num">120종</div><div class="lbl">슬림 모니터</div></div>
+      </div>
+    </div>
+
+    <div class="hero-visual">
+      <div class="hero-ghost" id="heroGhost">380Hz</div>
+      <div class="hero-card">
+        <span class="hero-badge" id="heroBadge">게이밍</span>
+        <img id="heroImg" src="" alt="대표 모니터 제품 사진" />
+        <div class="hero-info liquid-glass">
+          <div>
+            <div class="p-name" id="heroName"></div>
+            <div class="p-spec" id="heroSpec"></div>
+          </div>
+          <div class="p-price" id="heroPrice"></div>
+        </div>
+      </div>
+      <div class="hero-dots" id="heroDots"></div>
+    </div>
+  </div>
+</header>
+
+<!-- ===== CATEGORY STRIP ===== -->
+<section class="cat-strip" id="categories">
+  <div class="wrap">
+    <div class="cat-grid reveal">
+      <a class="cat-card liquid-glass" href="https://www.bitm.co.kr/shop/list.php?ca_id=1030" target="_blank" rel="noopener">
+        <div class="c-name">게이밍</div><div class="c-count">172개 제품 · 최대 380Hz</div><div class="c-go">쇼핑몰에서 보기</div>
+      </a>
+      <a class="cat-card liquid-glass" href="https://www.bitm.co.kr/shop/list.php?ca_id=1040" target="_blank" rel="noopener">
+        <div class="c-name">고해상도</div><div class="c-count">81개 제품 · 4K UHD · QHD</div><div class="c-go">쇼핑몰에서 보기</div>
+      </a>
+      <a class="cat-card liquid-glass" href="https://www.bitm.co.kr/shop/list.php?ca_id=1020" target="_blank" rel="noopener">
+        <div class="c-name">슬림</div><div class="c-count">120개 제품 · 제로베젤 · 화이트</div><div class="c-go">쇼핑몰에서 보기</div>
+      </a>
+      <a class="cat-card liquid-glass" href="https://www.bitm.co.kr/shop/list.php?ca_id=1010" target="_blank" rel="noopener">
+        <div class="c-name">일반 · 오피스</div><div class="c-count">94개 제품 · 사무·가정용</div><div class="c-go">쇼핑몰에서 보기</div>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== PRODUCT GRID ===== -->
+<section class="products" id="products">
+  <div class="ghost-word">Newsync</div>
+  <div class="wrap">
+    <div class="prod-head reveal">
+      <div>
+        <h2>모니터를 선택하세요</h2>
+        <p class="sub">실제 판매 중인 제품만 골랐습니다. 사진을 누르면 쇼핑몰 상세 페이지로 이동합니다.</p>
+      </div>
+      <div class="filters" id="filters">
+        <button class="filter-btn liquid-glass active" type="button" data-filter="all">전체</button>
+        <button class="filter-btn liquid-glass" type="button" data-filter="gaming">게이밍</button>
+        <button class="filter-btn liquid-glass" type="button" data-filter="hires">고해상도</button>
+        <button class="filter-btn liquid-glass" type="button" data-filter="slim">슬림·오피스</button>
+      </div>
+    </div>
+    <p class="result-info" id="resultInfo"></p>
+    <div class="grid" id="productGrid"></div>
+    <div class="more-row">
+      <a class="btn-glass liquid-glass" style="display:inline-block" href="https://www.bitm.co.kr/shop/list.php?ca_id=10" target="_blank" rel="noopener">전체 모니터 보기 (467종)</a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SPOTLIGHT : 대표 제품 ===== -->
+<section class="spotlight" id="spotlight">
+  <div class="spot-glow"></div>
+  <div class="wrap spot-grid">
+    <div class="spot-img reveal">
+      <img src="https://www.bitm.co.kr/data/item/1782874385/thumb-66Gc6rOg6riw67O47IWL_500x500.jpg" alt="Newsync P25G380 380Hz 게이밍 모니터 실제 제품 사진" loading="lazy" />
+    </div>
+    <div class="spot-copy reveal">
+      <h2>Newsync P25G380<br />380Hz의 압도적 부드러움</h2>
+      <ul class="spec-list">
+        <li><span class="k">화면 크기</span><span class="v">25인치 (63cm)</span></li>
+        <li><span class="k">해상도</span><span class="v">FHD 1920 × 1080</span></li>
+        <li><span class="k">주사율</span><span class="v">380Hz</span></li>
+        <li><span class="k">패널 / 응답속도</span><span class="v">Fast IPS · 0.3ms (GTG)</span></li>
+        <li><span class="k">기타</span><span class="v">HDR 400 · AI 기능</span></li>
+        <li><span class="k">판매가</span><span class="v">359,000원</span></li>
+      </ul>
+      <div class="spot-btns">
+        <a class="btn-white" href="https://www.bitm.co.kr/shop/item.php?it_id=1782874385" target="_blank" rel="noopener">제품 상세 보기</a>
+        <button class="btn-glass liquid-glass" type="button" id="spotCart">장바구니 담기</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== SUPPORT ===== -->
+<section class="support" id="support">
+  <div class="wrap">
+    <div class="sup-grid reveal">
+      <a class="sup-card liquid-glass" href="https://www.bitm.co.kr/bbs/write.php?bo_table=Inquire" target="_blank" rel="noopener">
+        <h3>구매 문의</h3>
+        <p>개인 구매부터 기업·기관 납품까지. 용산 매장에서 직접 상담받으실 수 있습니다.</p>
+      </a>
+      <a class="sup-card liquid-glass" href="https://www.bitm.co.kr/bbs/board.php?bo_table=faq" target="_blank" rel="noopener">
+        <h3>고객지원 · FAQ</h3>
+        <p>제품 등록, 보증 규정, A/S 절차까지 — 자주 묻는 질문을 확인하세요.</p>
+      </a>
+      <a class="sup-card liquid-glass" href="https://www.bitm.co.kr/bbs/board.php?bo_table=bitdata" target="_blank" rel="noopener">
+        <h3>자료실</h3>
+        <p>제품 드라이버와 매뉴얼, 스펙 자료를 다운로드할 수 있습니다.</p>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ===== FOOTER ===== -->
+<footer>
+  <div class="foot-wrap">
+    <div class="foot-info">
+      <div style="color:#fff;font-weight:700;font-size:15px;margin-bottom:8px;">(주)비트엠 BITM · Newsync</div>
+      서울시 용산구 청파로 20길 9, 용산아이피아 지하1층 72-77<br />
+      대표 박근택 · TEL 02-3272-1478~9 · FAX 02-3272-1475<br />
+      사업자등록번호 106-44085 · COPYRIGHT (주)비트엠 ALL RIGHTS RESERVED.
+    </div>
+    <p class="foot-badge">본 페이지는 웹사이트 리뉴얼 제안 시안(Concept)입니다. 제품 사진·가격·스펙은 bitm.co.kr 실제 판매 데이터 기준입니다.</p>
+  </div>
+</footer>
+
+<div class="toast liquid-glass" id="toast">장바구니에 담았습니다</div>
+
+<script>
+  // ===== 실제 판매 제품 데이터 (bitm.co.kr 쇼핑몰 수집) =====
+  var PRODUCTS = [
+  {
+    "cat": "gaming",
+    "name": "Newsync P25G380 Fast IPS AI HDR 400",
+    "spec": "25인치 · FHD 1920×1080 · 380Hz · Fast IPS · 0.3ms",
+    "price": "359,000",
+    "img": "https://www.bitm.co.kr/data/item/1782874385/thumb-66Gc6rOg6riw67O47IWL_500x500.jpg",
+    "link": "https://www.bitm.co.kr/shop/item.php?it_id=1782874385"
+  },
+  {
+    "cat": "gaming",
+    "name": "Newsync P27FHD240 Fast-IPS 게이밍",
+    "spec": "27인치 · FHD 1920×1080 · 240Hz · Fast IPS",
+    "price": "205,000",
+    "img": "https://www.bitm.co.kr/data/item/1787820457/thumb-66Gc6rOg6riw67O47IWL_500x500.jpg",
+    "link": "https://www.bitm.co.kr/shop/item.php?it_id=1787820457"
+  },
+  {
+    "cat": "gaming",
+    "name": "Newsync 324QHD 패스트 180 IPS 게이밍 멀티스탠드 화이트",
+    "spec": "32인치 · QHD 2560×1440 · 180Hz · IPS · 화이트",
+    "price": "264,000",
+    "img": "https://www.bitm.co.kr/data/item/1787820592/thumb-66Gc6rOg6riw67O47IWL_500x500.jpg",
+    "link": "https://www.bitm.co.kr/shop/item.php?it_id=1787820592"
+  },
+  {
+    "cat": "gaming",
+    "name": "Newsync 3228F 패스트 280 FPS 화이트",
+    "spec": "32인치 · FHD 1920×1080 · 280Hz · VA · 화이트",
+    "price": "309,000",
+    "img": "https://www.bitm.co.kr/data/item/1796186541/thumb-66Gc6rOg6riw67O47IWL_500x500.jpg",
+    "link": "https://www.bitm.co.kr/shop/item.php?it_id=1796186541"
+  },
+  {
+    "cat": "gaming",
+    "name": "Newsync X3420QW WQHD 200 게이밍 멀티스탠드",
+    "spec": "34인치 울트라와이드 · 3440×1440 · 200Hz · 1500R 커브드",
+    "price": "299,000",
+    "img": "https://www.bitm.co.kr/data/item/1783662485/thumb-66Gc6rOg6riw67O47IWL_500x500.jpg",
+    "link": "https://www.bitm.co.kr/shop/item.php?it_id=1783662485"
+  },
+  {
+    "cat": "gaming",
+    "name": "Newsync U49DQ5K 커브드 리얼240 게이밍 HDR",
+    "spec": "49인치 · DQHD 5120×1440 · 240Hz · 커브드 HDR",
+    "price": "849,000",
+    "img": "https://www.bitm.co.kr/data/item/1792741895/thumb-66Gc6rOg6riw67O47IWL_500x500.jpg",
+    "link": "https://www.bitm.co.kr/shop/item.php?it_id=1792741895"
+  },
+  {
+    "cat": "hires",
+    "name": "Newsync P27U IPS 4K HDR 멀티스탠드",
+    "spec": "27인치 · 4K UHD 3840×2160 · IPS · HDR",
+    "price": "209,000",
+    "img": "https://www.bitm.co.kr/data/item/1796873400/thumb-66Gc6rOg6riw67O47IWL_500x500.jpg",
+    "link": "https://www.bitm.co.kr/shop/item.php?it_id=1796873400"
+  },
+  {
+    "cat": "hires",
+    "name": "Newsync MX322Q 100 아이케어",
+    "spec": "32인치 · QHD 2560×1440 · 100Hz · 아이케어",
+    "price": "200,000",
+    "img": "https://www.bitm.co.kr/data/item/1782348371/thumb-66Gc6rOg6riw67O47IWL_500x500.jpg",
+    "link": "https://www.bitm.co.kr/shop/item.php?it_id=1782348371"
+  },
+  {
+    "cat": "hires",
+    "name": "Newsync U270Q120 엣지 IPS HDR",
+    "spec": "27인치 · QHD 2560×1440 · 120Hz · IPS · HDR",
+    "price": "145,000",
+    "img": "https://www.bitm.co.kr/data/item/1791964424/thumb-66Gc6rOg6riw67O47IWL_500x500.jpg",
+    "link": "https://www.bitm.co.kr/shop/item.php?it_id=1791964424"
+  },
+  {
+    "cat": "slim",
+    "name": "Newsync 27LGQ IPS 리얼120 4면 슬림제로베젤",
+    "spec": "27인치 · QHD 2560×1440 · 120Hz · Nano IPS · 슬림제로베젤",
+    "price": "179,000",
+    "img": "https://www.bitm.co.kr/data/item/1768955467/thumb-66Gc6rOg6riw67O47IWL_500x500.jpg",
+    "link": "https://www.bitm.co.kr/shop/item.php?it_id=1768955467"
+  },
+  {
+    "cat": "slim",
+    "name": "Newsync P27Q120 IPS 플렉스 HDR",
+    "spec": "27인치 · QHD 2560×1440 · 120Hz · IPS · HDR",
+    "price": "140,000",
+    "img": "https://www.bitm.co.kr/data/item/1768437269/thumb-66Gc6rOg6riw67O47IWL_500x500.jpg",
+    "link": "https://www.bitm.co.kr/shop/item.php?it_id=1768437269"
+  },
+  {
+    "cat": "slim",
+    "name": "Newsync 32F100 IPS 아이케어 화이트",
+    "spec": "32인치 · FHD 1920×1080 · 100Hz · IPS · 화이트",
+    "price": "169,000",
+    "img": "https://www.bitm.co.kr/data/item/1768351195/thumb-66Gc6rOg6riw67O47IWL_500x500.jpg",
+    "link": "https://www.bitm.co.kr/shop/item.php?it_id=1768351195"
+  }
+];
+
+  var CAT_LABEL = { gaming: '게이밍', hires: '고해상도', slim: '슬림·오피스' };
+  var currentFilter = 'all';
+  var currentQuery = '';
+
+  // ===== 히어로 대표 제품 로테이터 =====
+  var featuredIdx = [0, 5, 6];
+  var heroPos = 0, heroTimer = null;
+  var heroImg = document.getElementById('heroImg');
+  var heroDots = document.getElementById('heroDots');
+  featuredIdx.forEach(function (_, i) {
+    var d = document.createElement('button');
+    d.className = 'dot' + (i === 0 ? ' active' : '');
+    d.type = 'button';
+    d.setAttribute('aria-label', '대표 제품 ' + (i + 1));
+    d.addEventListener('click', function () { showHero(i); restartHero(); });
+    heroDots.appendChild(d);
+  });
+  function showHero(pos) {
+    heroPos = pos;
+    var p = PRODUCTS[featuredIdx[pos]];
+    if (!p) return;
+    heroImg.classList.add('fading');
+    setTimeout(function () {
+      heroImg.src = p.img;
+      heroImg.alt = p.name + ' 실제 제품 사진';
+      document.getElementById('heroName').textContent = p.name;
+      document.getElementById('heroSpec').textContent = p.spec;
+      document.getElementById('heroPrice').textContent = p.price;
+      document.getElementById('heroBadge').textContent = CAT_LABEL[p.cat];
+      var hzMatch = p.spec.match(/(\d+)Hz/);
+      document.getElementById('heroGhost').textContent = hzMatch ? hzMatch[1] + 'Hz' : '';
+      heroImg.classList.remove('fading');
+    }, 300);
+    heroDots.querySelectorAll('.dot').forEach(function (d, i) { d.classList.toggle('active', i === pos); });
+  }
+  function restartHero() {
+    clearInterval(heroTimer);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    heroTimer = setInterval(function () { showHero((heroPos + 1) % featuredIdx.length); }, 4500);
+  }
+  if (PRODUCTS.length) { showHero(0); restartHero(); }
+
+  // ===== 제품 그리드 렌더 + 필터 + 검색 =====
+  var grid = document.getElementById('productGrid');
+  var resultInfo = document.getElementById('resultInfo');
+  function matches(p) {
+    var okFilter = currentFilter === 'all' || p.cat === currentFilter;
+    var q = currentQuery.trim().toLowerCase();
+    var okQuery = !q || (p.name + ' ' + p.spec + ' ' + CAT_LABEL[p.cat]).toLowerCase().indexOf(q) > -1;
+    return okFilter && okQuery;
+  }
+  function renderGrid() {
+    var list = PRODUCTS.filter(matches);
+    resultInfo.textContent = list.length + '개 제품' + (currentQuery ? ' · "' + currentQuery + '" 검색 결과' : '');
+    if (!list.length) {
+      grid.innerHTML = '<div class="empty liquid-glass">조건에 맞는 모니터가 없습니다.<br />검색어를 바꾸거나 카테고리를 선택해 보세요.</div>';
+      return;
+    }
+    grid.innerHTML = list.map(function (p, i) {
+      return '<article class="card liquid-glass" style="animation-delay:' + (i * 0.05) + 's">' +
+        '<a class="card-img" href="' + p.link + '" target="_blank" rel="noopener">' +
+          '<span class="tag ' + p.cat + '">' + CAT_LABEL[p.cat] + '</span>' +
+          '<img src="' + p.img + '" alt="' + p.name + ' 실제 제품 사진" loading="lazy" />' +
+        '</a>' +
+        '<div class="card-body">' +
+          '<div class="card-name">' + p.name + '</div>' +
+          '<div class="card-spec">' + p.spec + '</div>' +
+          '<div class="card-price">' + p.price + ' <span>원</span></div>' +
+          '<div class="card-btns">' +
+            '<a class="btn-detail" href="' + p.link + '" target="_blank" rel="noopener">상세 보기</a>' +
+            '<button class="btn-cart liquid-glass" type="button" data-add="' + p.name + '">담기</button>' +
+          '</div>' +
+        '</div></article>';
+    }).join('');
+    grid.querySelectorAll('[data-add]').forEach(function (btn) {
+      btn.addEventListener('click', function () { addToCart(btn.getAttribute('data-add'), btn); });
+    });
+  }
+  function setFilter(f) {
+    currentFilter = f;
+    document.querySelectorAll('.filter-btn').forEach(function (b) {
+      b.classList.toggle('active', b.getAttribute('data-filter') === f);
+    });
+    renderGrid();
+  }
+  document.getElementById('filters').addEventListener('click', function (e) {
+    var b = e.target.closest('.filter-btn');
+    if (b) setFilter(b.getAttribute('data-filter'));
+  });
+  function scrollToProducts() {
+    document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
+  }
+  document.querySelectorAll('[data-goto-filter]').forEach(function (c) {
+    c.addEventListener('click', function () { setFilter(c.getAttribute('data-goto-filter')); scrollToProducts(); });
+  });
+  document.querySelectorAll('[data-goto-search]').forEach(function (c) {
+    c.addEventListener('click', function () {
+      currentQuery = c.getAttribute('data-goto-search');
+      document.getElementById('searchInput').value = currentQuery;
+      renderGrid(); scrollToProducts();
+    });
+  });
+  var searchInput = document.getElementById('searchInput');
+  searchInput.addEventListener('input', function () { currentQuery = searchInput.value; renderGrid(); });
+  document.getElementById('searchForm').addEventListener('submit', function (e) { e.preventDefault(); scrollToProducts(); });
+  renderGrid();
+
+  // ===== 장바구니 (로컬 데모) =====
+  var cartCount = 0, toastTimer = null;
+  var toast = document.getElementById('toast');
+  function addToCart(name, btn) {
+    cartCount++;
+    var badge = document.getElementById('cartCount');
+    badge.textContent = cartCount;
+    badge.classList.add('on');
+    if (btn) {
+      var orig = btn.textContent;
+      btn.textContent = '담겼습니다 ✓';
+      btn.classList.add('added');
+      setTimeout(function () { btn.textContent = orig; btn.classList.remove('added'); }, 1500);
+    }
+    toast.textContent = '장바구니에 담겼습니다 · ' + name;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+  }
+  document.getElementById('spotCart').addEventListener('click', function () { addToCart('Newsync P25G380', this); });
+  document.getElementById('cartBtn').addEventListener('click', function () {
+    toast.textContent = cartCount ? '장바구니에 ' + cartCount + '개 제품이 담겨 있습니다 (시안 데모)' : '장바구니가 비어 있습니다. 제품을 담아보세요.';
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+  });
+
+  // ===== 스크롤 리빌 =====
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { e.target.classList.add('in-view'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -60px 0px' });
+  document.querySelectorAll('.reveal').forEach(function (el) { io.observe(el); });
+</script>
+</body>
+</html>

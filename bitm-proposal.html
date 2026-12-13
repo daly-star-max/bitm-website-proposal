@@ -272,6 +272,17 @@
     .nav-login { padding: 8px 14px; font-size: 13px; }
   }
   @media (min-width: 768px) { .nav-mobile { display: none !important; } }
+
+  /* ===== v6 ===== */
+  .grid.no-anim .card { animation: none; }
+  .nav-links a { position: relative; }
+  .nav-links a[aria-current="location"] { color: #fff; }
+  .nav-links a[aria-current="location"]::after {
+    content: ''; position: absolute; left: 2px; right: 2px; bottom: 2px;
+    height: 1.5px; border-radius: 2px; background: rgba(255,255,255,.9);
+  }
+  #products:focus-visible { outline: 2px solid rgba(255,255,255,.45); outline-offset: -2px; }
+  .hero-card { touch-action: pan-y; }
 </style>
 </head>
 <body>
@@ -386,7 +397,7 @@
 </section>
 
 <!-- ===== PRODUCT GRID ===== -->
-<section class="products" id="products">
+<section class="products" id="products" tabindex="-1">
   <div class="ghost-word" aria-hidden="true">Newsync</div>
   <div class="wrap">
     <div class="prod-head reveal">
@@ -401,7 +412,8 @@
         <button class="filter-btn liquid-glass" type="button" data-filter="slim" aria-pressed="false">슬림·오피스</button>
       </div>
     </div>
-    <p class="result-info" id="resultInfo" aria-live="polite"></p>
+    <p class="result-info" id="resultInfo"></p>
+    <p class="sr-only" id="resultLive" aria-live="polite" aria-atomic="true"></p>
     <div class="grid" id="productGrid"></div>
     <div class="more-row">
       <a class="btn-glass liquid-glass" style="display:inline-block" href="https://www.bitm.co.kr/shop/list.php?ca_id=10" target="_blank" rel="noopener">전체 모니터 보기 (467종)</a>
@@ -575,6 +587,7 @@
   var CAT_LABEL = { gaming: '게이밍', hires: '고해상도', slim: '슬림·오피스' };
   var currentFilter = 'all';
   var currentQuery = '';
+  var liveTimer = null;
 
   // ===== 히어로 대표 제품 로테이터 =====
   var featuredIdx = [0, 5, 6];
@@ -633,6 +646,44 @@
     if (heroPaused) clearInterval(heroTimer); else restartHero();
   });
 
+  // 터치 스와이프로 대표 제품 넘기기
+  var swipeX = null, swipeY = null, swipeAt = 0;
+  heroVisualEl.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'touch') return;
+    swipeX = e.clientX; swipeY = e.clientY; swipeAt = Date.now();
+  });
+  heroVisualEl.addEventListener('pointerup', function (e) {
+    if (swipeX === null || e.pointerType !== 'touch') return;
+    var dx = e.clientX - swipeX, dy = e.clientY - swipeY;
+    swipeX = null;
+    if (Date.now() - swipeAt > 700) return;
+    if (Math.abs(dx) < 40 || Math.abs(dx) < Math.abs(dy) * 1.2) return;
+    var next = dx < 0
+      ? (heroPos + 1) % featuredIdx.length
+      : (heroPos - 1 + featuredIdx.length) % featuredIdx.length;
+    showHero(next); restartHero();
+  });
+  heroVisualEl.addEventListener('pointercancel', function () { swipeX = null; });
+
+  // 현재 보고 있는 섹션을 내비게이션에 표시
+  (function scrollSpy() {
+    var sections = ['products', 'spotlight', 'categories', 'support']
+      .map(function (id) { return document.getElementById(id); })
+      .filter(Boolean);
+    var anchors = [].slice.call(document.querySelectorAll('.nav-links a[href^="#"]'));
+    if (!('IntersectionObserver' in window) || !sections.length) return;
+    var spy = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        anchors.forEach(function (a) {
+          if (a.getAttribute('href') === '#' + entry.target.id) a.setAttribute('aria-current', 'location');
+          else a.removeAttribute('aria-current');
+        });
+      });
+    }, { rootMargin: '-45% 0px -45% 0px' });
+    sections.forEach(function (s) { spy.observe(s); });
+  })();
+
   // ===== 제품 그리드 렌더 + 필터 + 검색 =====
   var grid = document.getElementById('productGrid');
   var resultInfo = document.getElementById('resultInfo');
@@ -642,9 +693,14 @@
     var okQuery = !q || (p.name + ' ' + p.spec + ' ' + CAT_LABEL[p.cat]).toLowerCase().indexOf(q) > -1;
     return okFilter && okQuery;
   }
-  function renderGrid() {
+  function renderGrid(animate) {
     var list = PRODUCTS.filter(matches);
+    grid.classList.toggle('no-anim', animate === false);
     resultInfo.textContent = list.length + '개 제품' + (currentQuery ? ' · "' + currentQuery + '" 검색 결과' : '');
+    clearTimeout(liveTimer);
+    liveTimer = setTimeout(function () {
+      document.getElementById('resultLive').textContent = resultInfo.textContent;
+    }, 500);
     if (!list.length) {
       grid.innerHTML = '<div class="empty liquid-glass"><p>조건에 맞는 모니터가 없습니다.</p><p class="empty-sub">검색어를 바꾸거나 카테고리를 선택해 보세요.</p><button class="btn-glass liquid-glass" type="button" data-reset>검색 초기화</button></div>';
       grid.querySelector('[data-reset]').addEventListener('click', function () {
@@ -707,7 +763,7 @@
     });
   });
   var searchInput = document.getElementById('searchInput');
-  searchInput.addEventListener('input', function () { currentQuery = searchInput.value; renderGrid(); syncUrl(); });
+  searchInput.addEventListener('input', function () { currentQuery = searchInput.value; renderGrid(false); syncUrl(); });
   document.getElementById('searchForm').addEventListener('submit', function (e) { e.preventDefault(); scrollToProducts(); });
   (function initFromUrl() {
     var params = new URLSearchParams(location.search);

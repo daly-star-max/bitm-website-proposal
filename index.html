@@ -417,6 +417,89 @@
     .nav-login { display: none; }
     .pf-val { min-width: 0; order: 2; }
   }
+
+  /* ===== v11: 비교 강조 · 찜 정렬 · 슬라이더 구간 ===== */
+  .cmp-table td.best { background: rgba(255,255,255,.07); font-weight: 700; }
+  .cmp-table td.best .best-tag {
+    display: inline-block; margin-left: 8px; font-size: 10.5px; font-weight: 700; letter-spacing: .04em;
+    padding: 2px 7px; border-radius: 9999px; background: #fff; color: #000; vertical-align: 1px;
+  }
+  .saved-sort { display: flex; gap: 6px; padding: 0 20px 12px; flex-wrap: wrap; }
+  .ss-chip {
+    min-height: 44px; padding: 0 14px; border-radius: 9999px; font-size: 12.5px;
+    color: rgba(255,255,255,.75); border: 1px solid rgba(255,255,255,.16);
+    transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), border-color 180ms var(--ease-out);
+  }
+  .ss-chip.active { background: #fff; color: #000; border-color: #fff; }
+  .pf-group input[type="range"]::-webkit-slider-runnable-track {
+    height: 3px; border-radius: 3px;
+    background: linear-gradient(90deg,
+      rgba(255,255,255,.18) 0 var(--lo, 0%),
+      rgba(255,255,255,.85) var(--lo, 0%) var(--hi, 100%),
+      rgba(255,255,255,.18) var(--hi, 100%) 100%);
+  }
+
+  /* ===== v12: 가로 페이징 데크 ===== */
+  html, body { height: 100%; overflow: hidden; overscroll-behavior: none; }
+  body { height: 100dvh; }
+  .deck {
+    display: flex; height: 100dvh; width: 100%;
+    overflow-x: auto; overflow-y: hidden;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+  .deck::-webkit-scrollbar { display: none; }
+  .panel {
+    flex: 0 0 100%; width: 100%; height: 100dvh;
+    overflow-y: auto; overflow-x: hidden;
+    scroll-snap-align: start; scroll-snap-stop: always;
+    padding: 96px 0 96px;
+    position: relative;
+    overscroll-behavior-y: contain;
+  }
+  .panel-hero { padding: 0; }
+  .panel-hero .hero {
+    min-height: 100dvh; display: flex; align-items: center;
+    padding: 120px 24px 72px; overflow: hidden;
+  }
+  .panel .cat-strip, .panel .products, .panel .spotlight, .panel .support { padding-top: 0; }
+  .panel .spotlight { min-height: calc(100dvh - 192px); display: flex; align-items: center; padding-bottom: 0; }
+  .panel .support { padding-bottom: 0; }
+  .panel footer { margin-top: 48px; }
+  #products:focus-visible { outline-offset: -4px; }
+
+  .deck-hud {
+    position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+    z-index: 40; display: flex; align-items: center; gap: 2px; padding: 6px;
+    border-radius: 9999px; background: rgba(10,10,12,.78); border: 1px solid rgba(255,255,255,.12);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .hud-btn {
+    width: 44px; height: 44px; border-radius: 9999px; display: grid; place-items: center;
+    color: rgba(255,255,255,.82);
+    transition: background-color 180ms var(--ease-out), transform 160ms var(--ease-out);
+  }
+  .hud-btn:active { transform: scale(.94); }
+  .hud-btn[disabled] { opacity: .28; pointer-events: none; }
+  .hud-dots { display: flex; }
+  .hud-dot { width: 34px; height: 44px; display: grid; place-items: center; }
+  .hud-dot::after { content: ''; width: 7px; height: 7px; border-radius: 9999px; background: rgba(255,255,255,.3); transition: width 220ms var(--ease-out), background-color 220ms var(--ease-out); }
+  .hud-dot[aria-current="true"]::after { width: 22px; background: #fff; }
+  .hud-count { font-size: 12px; color: rgba(255,255,255,.7); font-variant-numeric: tabular-nums; padding: 0 8px; min-width: 56px; text-align: center; }
+
+  /* 하단 UI가 겹치지 않도록 쌓기 */
+  .toast { bottom: calc(88px + env(safe-area-inset-bottom, 0px)); }
+  body.has-compare .toast { bottom: calc(156px + env(safe-area-inset-bottom, 0px)); }
+  .compare-pill { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+
+  @media (max-width: 767px) {
+    .hud-btn { display: none; }
+    .hud-dot { width: 44px; }
+    .hud-count { min-width: 44px; padding: 0 2px; font-size: 11px; }
+    .panel { padding-top: 88px; }
+  }
 </style>
 </head>
 <body>
@@ -462,7 +545,8 @@
 </nav>
 
 <!-- ===== HERO ===== -->
-<header class="hero">
+<main id="main" class="deck">
+<header class="hero panel panel-hero" id="top" aria-label="소개">
   <div class="glow"></div>
   <div class="wrap hero-grid">
     <div>
@@ -521,10 +605,8 @@
   </div>
 </header>
 
-<main id="main">
-
 <!-- ===== CATEGORY STRIP ===== -->
-<section class="cat-strip" id="categories" aria-label="카테고리">
+<section class="cat-strip panel" id="categories" aria-label="카테고리">
   <div class="wrap">
     <div class="cat-grid reveal">
       <a class="cat-card liquid-glass" href="https://www.bitm.co.kr/shop/list.php?ca_id=1030" target="_blank" rel="noopener">
@@ -544,7 +626,7 @@
 </section>
 
 <!-- ===== PRODUCT GRID ===== -->
-<section class="products" id="products" tabindex="-1">
+<section class="products panel" id="products" tabindex="-1" aria-label="모니터 쇼핑">
   <div class="ghost-word" aria-hidden="true">Newsync</div>
   <div class="wrap">
     <div class="prod-head reveal">
@@ -589,7 +671,7 @@
 </section>
 
 <!-- ===== SPOTLIGHT : 대표 제품 ===== -->
-<section class="spotlight" id="spotlight" aria-label="대표 제품">
+<section class="spotlight panel" id="spotlight" aria-label="대표 제품">
   <div class="spot-glow"></div>
   <div class="wrap spot-grid">
     <div class="spot-img reveal">
@@ -614,7 +696,7 @@
 </section>
 
 <!-- ===== SUPPORT ===== -->
-<section class="support" id="support" aria-label="고객지원">
+<section class="support panel" id="support" aria-label="고객지원">
   <div class="wrap">
     <div class="sup-grid reveal">
       <a class="sup-card liquid-glass" href="https://www.bitm.co.kr/bbs/write.php?bo_table=Inquire" target="_blank" rel="noopener">
@@ -631,10 +713,6 @@
       </a>
     </div>
   </div>
-</section>
-
-</main>
-
 <!-- ===== FOOTER ===== -->
 <footer>
   <div class="foot-wrap">
@@ -647,12 +725,26 @@
     <p class="foot-badge">본 페이지는 웹사이트 리뉴얼 제안 시안(Concept)입니다. 제품 사진·가격·스펙은 bitm.co.kr 실제 판매 데이터 기준입니다.</p>
   </div>
 </footer>
+</section>
+</main>
+
+<div class="deck-hud" role="group" aria-label="섹션 이동">
+  <button class="hud-btn" id="deckPrev" type="button" aria-label="이전 섹션" disabled><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button>
+  <div class="hud-dots" id="hudDots"></div>
+  <span class="hud-count" id="hudCount" aria-live="polite">01 / 05</span>
+  <button class="hud-btn" id="deckNext" type="button" aria-label="다음 섹션"><svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg></button>
+</div>
 
 <div class="saved-backdrop" id="savedBackdrop"></div>
 <aside class="saved-panel" id="savedPanel" role="dialog" aria-modal="true" aria-labelledby="savedTitle" aria-hidden="true">
   <div class="saved-head">
     <h2 id="savedTitle">찜한 제품</h2>
     <button class="panel-close" id="savedClose" type="button" aria-label="닫기"><svg aria-hidden="true" focusable="false" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  </div>
+  <div class="saved-sort" role="group" aria-label="찜 목록 정렬">
+    <button class="ss-chip active" type="button" data-ssort="recent" aria-pressed="true">최근</button>
+    <button class="ss-chip" type="button" data-ssort="price" aria-pressed="false">가격 낮은순</button>
+    <button class="ss-chip" type="button" data-ssort="name" aria-pressed="false">이름순</button>
   </div>
   <div class="saved-list" id="savedList"></div>
   <div class="saved-foot">
@@ -864,24 +956,6 @@
   });
   heroVisualEl.addEventListener('pointercancel', function () { swipeX = null; });
 
-  // 현재 보고 있는 섹션을 내비게이션에 표시
-  (function scrollSpy() {
-    var sections = ['products', 'spotlight', 'categories', 'support']
-      .map(function (id) { return document.getElementById(id); })
-      .filter(Boolean);
-    var anchors = [].slice.call(document.querySelectorAll('.nav-links a[href^="#"]'));
-    if (!('IntersectionObserver' in window) || !sections.length) return;
-    var spy = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        anchors.forEach(function (a) {
-          if (a.getAttribute('href') === '#' + entry.target.id) a.setAttribute('aria-current', 'location');
-          else a.removeAttribute('aria-current');
-        });
-      });
-    }, { rootMargin: '-45% 0px -45% 0px' });
-    sections.forEach(function (s) { spy.observe(s); });
-  })();
 
   // ===== 제품 그리드 렌더 + 필터 + 검색 =====
   var grid = document.getElementById('productGrid');
@@ -1003,12 +1077,16 @@
   }
   // ===== 찜 패널 =====
   var savedPanel = document.getElementById('savedPanel');
+  var savedSort = 'recent';
   var savedBackdrop = document.getElementById('savedBackdrop');
   var lastFocus = null;
   function findProduct(name) { return PRODUCTS.find(function (p) { return p.name === name; }); }
   function renderSavedPanel() {
     var list = document.getElementById('savedList');
     var items = Array.from(saved).map(findProduct).filter(Boolean);
+    if (savedSort === 'price') items.sort(function (a, b) { return priceOf(a) - priceOf(b); });
+    else if (savedSort === 'name') items.sort(function (a, b) { return a.name.localeCompare(b.name, 'ko'); });
+    else items.reverse();
     document.getElementById('savedTitle').textContent = '찜한 제품' + (items.length ? ' (' + items.length + ')' : '');
     document.getElementById('savedAllCart').disabled = !items.length;
     if (!items.length) {
@@ -1042,6 +1120,17 @@
   document.getElementById('savedBtn').addEventListener('click', function (e) { openSavedPanel(e.currentTarget); });
   document.getElementById('savedClose').addEventListener('click', closeSavedPanel);
   savedBackdrop.addEventListener('click', closeSavedPanel);
+  document.querySelector('.saved-sort').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-ssort]');
+    if (!b) return;
+    savedSort = b.getAttribute('data-ssort');
+    document.querySelectorAll('[data-ssort]').forEach(function (x) {
+      var on = x.getAttribute('data-ssort') === savedSort;
+      x.classList.toggle('active', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    renderSavedPanel();
+  });
   document.getElementById('savedList').addEventListener('click', function (e) {
     var r = e.target.closest('[data-unwish]');
     if (!r) return;
@@ -1082,12 +1171,16 @@
       return;
     }
     var specs = items.map(parseSpec);
+    var prices = items.map(priceOf);
+    var hzs = items.map(hzOf);
+    var minPrice = Math.min.apply(null, prices);
+    var maxHz = Math.max.apply(null, hzs);
     var rows = [
-      ['가격', items.map(function (p) { return p.price + '원'; })],
+      ['가격', items.map(function (p) { return p.price + '원'; }), prices.map(function (v) { return v === minPrice ? '최저가' : null; })],
       ['카테고리', items.map(function (p) { return CAT_LABEL[p.cat]; })],
       ['화면 크기', specs.map(function (s) { return s.size || '—'; })],
       ['해상도', specs.map(function (s) { return s.res || '—'; })],
-      ['주사율', specs.map(function (s) { return s.hz || '—'; })],
+      ['주사율', specs.map(function (s) { return s.hz || '—'; }), hzs.map(function (v) { return v === maxHz ? '최고' : null; })],
       ['패널', specs.map(function (s) { return s.panel || '—'; })],
       ['기타', specs.map(function (s) { return s.rest.join(' · ') || '—'; })]
     ];
@@ -1100,7 +1193,10 @@
         '</div></th>';
       }).join('') + '</tr></thead><tbody>' +
       rows.map(function (r) {
-        return '<tr><th scope="row">' + r[0] + '</th>' + r[1].map(function (v) { return '<td>' + v + '</td>'; }).join('') + '</tr>';
+        return '<tr><th scope="row">' + r[0] + '</th>' + r[1].map(function (v, i) {
+          var tag = r[2] && r[2][i];
+          return '<td' + (tag ? ' class="best"' : '') + '>' + v + (tag ? '<span class="best-tag">' + tag + '</span>' : '') + '</td>';
+        }).join('') + '</tr>';
       }).join('') + '</tbody></table></div>' +
       '<div class="cmp-foot"><span>' + items.length + '개 제품 비교 중</span>' +
       '<button class="btn-white" id="cmpToCart" type="button">모두 장바구니에 담기</button></div>';
@@ -1164,6 +1260,10 @@
       ? '전체'
       : fmtPrice(filterMin === null ? bounds.min : filterMin) + ' – ' + fmtPrice(filterMax === null ? bounds.max : filterMax);
     priceReset.hidden = filterMin === null && filterMax === null;
+    var span = bounds.max - bounds.min || 1;
+    var pf = document.querySelector('.price-filter');
+    pf.style.setProperty('--lo', (((+priceMinEl.value) - bounds.min) / span * 100).toFixed(2) + '%');
+    pf.style.setProperty('--hi', (((+priceMaxEl.value) - bounds.min) / span * 100).toFixed(2) + '%');
   }
   function updatePrice() {
     var lo = +priceMinEl.value, hi = +priceMaxEl.value;
@@ -1270,7 +1370,8 @@
     if (b) setFilter(b.getAttribute('data-filter'));
   });
   function scrollToProducts() {
-    document.getElementById('products').scrollIntoView({ behavior: 'smooth' });
+    var i = panels.findIndex(function (p) { return p.id === 'products'; });
+    if (i > -1) goPanel(i);
   }
   document.querySelectorAll('[data-goto-filter]').forEach(function (c) {
     c.addEventListener('click', function () { setFilter(c.getAttribute('data-goto-filter')); scrollToProducts(); });
@@ -1344,6 +1445,115 @@
     if (!navMobile.hidden && !e.target.closest('.nav-wrap')) setMenu(false);
   });
   window.addEventListener('resize', function () { if (window.innerWidth >= 768) setMenu(false); });
+
+  // ===== 가로 페이징 데크 =====
+  var deck = document.getElementById('deck') || document.getElementById('main');
+  var panels = Array.prototype.slice.call(deck.querySelectorAll('.panel'));
+  var panelNames = panels.map(function (p) { return p.getAttribute('aria-label') || p.id; });
+  var hudDots = document.getElementById('hudDots');
+  var hudCount = document.getElementById('hudCount');
+  var deckPrev = document.getElementById('deckPrev');
+  var deckNext = document.getElementById('deckNext');
+  var currentPanel = 0;
+
+  panels.forEach(function (p, i) {
+    var d = document.createElement('button');
+    d.className = 'hud-dot';
+    d.type = 'button';
+    d.setAttribute('aria-label', (i + 1) + '. ' + panelNames[i]);
+    d.setAttribute('aria-current', i === 0 ? 'true' : 'false');
+    d.addEventListener('click', function () { goPanel(i); });
+    hudDots.appendChild(d);
+  });
+
+  function goPanel(i) {
+    i = Math.max(0, Math.min(panels.length - 1, i));
+    deck.scrollTo({ left: i * deck.clientWidth, behavior: reducedMotion.matches ? 'auto' : 'smooth' });
+  }
+
+  function setPanel(i) {
+    currentPanel = i;
+    Array.prototype.forEach.call(hudDots.children, function (d, k) {
+      d.setAttribute('aria-current', k === i ? 'true' : 'false');
+    });
+    hudCount.textContent = String(i + 1).padStart(2, '0') + ' / ' + String(panels.length).padStart(2, '0');
+    deckPrev.disabled = i === 0;
+    deckNext.disabled = i === panels.length - 1;
+    document.querySelectorAll('.nav-links a').forEach(function (a) {
+      if (a.getAttribute('href') === '#' + panels[i].id) a.setAttribute('aria-current', 'location');
+      else a.removeAttribute('aria-current');
+    });
+    try { history.replaceState(null, '', '#' + panels[i].id); } catch (err) {}
+  }
+
+  var deckRaf = null;
+  deck.addEventListener('scroll', function () {
+    if (deckRaf) return;
+    deckRaf = requestAnimationFrame(function () {
+      deckRaf = null;
+      var i = Math.round(deck.scrollLeft / deck.clientWidth);
+      i = Math.max(0, Math.min(panels.length - 1, i));
+      if (i !== currentPanel) setPanel(i);
+    });
+  }, { passive: true });
+
+  deckPrev.addEventListener('click', function () { goPanel(currentPanel - 1); });
+  deckNext.addEventListener('click', function () { goPanel(currentPanel + 1); });
+
+  // 휠: 패널 내부 스크롤이 끝에 닿으면 다음 섹션으로
+  var wheelLock = false;
+  deck.addEventListener('wheel', function (e) {
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    var panel = panels[currentPanel];
+    var canScroll = panel.scrollHeight > panel.clientHeight + 2;
+    var atTop = panel.scrollTop <= 0;
+    var atBottom = panel.scrollTop + panel.clientHeight >= panel.scrollHeight - 2;
+    var dir = e.deltaY > 0 ? 1 : -1;
+    if (canScroll && !((dir > 0 && atBottom) || (dir < 0 && atTop))) return;
+    if ((dir > 0 && currentPanel === panels.length - 1) || (dir < 0 && currentPanel === 0)) return;
+    e.preventDefault();
+    if (wheelLock) return;
+    wheelLock = true;
+    goPanel(currentPanel + dir);
+    setTimeout(function () { wheelLock = false; }, 700);
+  }, { passive: false });
+
+  // 키보드
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    if (e.target.closest('input, textarea, select, [contenteditable]')) return;
+    if (cmpModal.classList.contains('open') || savedPanel.classList.contains('open')) return;
+    e.preventDefault();
+    goPanel(currentPanel + (e.key === 'ArrowRight' ? 1 : -1));
+  });
+
+  // 내비 링크 → 패널 이동
+  document.querySelectorAll('.nav-links a[href^="#"], .nav-mobile a[href^="#"], .logo[href="#"]').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      var id = a.getAttribute('href').slice(1);
+      var i = id ? panels.findIndex(function (p) { return p.id === id; }) : 0;
+      if (i > -1) { e.preventDefault(); goPanel(i); }
+    });
+  });
+
+  // 크기 변경 시 현재 패널 유지
+  window.addEventListener('resize', function () {
+    deck.scrollLeft = currentPanel * deck.clientWidth;
+  });
+
+  // 시작 위치 (해시)
+  (function initPanel() {
+    var id = (location.hash || '').slice(1);
+    var i = panels.findIndex(function (p) { return p.id === id; });
+    if (i > 0) {
+      requestAnimationFrame(function () {
+        deck.scrollTo({ left: i * deck.clientWidth, behavior: 'auto' });
+        setPanel(i);
+      });
+    } else {
+      setPanel(0);
+    }
+  })();
 
   // ===== 장바구니 (로컬 데모) =====
   var cartCount = 0, toastTimer = null;

@@ -460,9 +460,14 @@
     overscroll-behavior-y: contain;
   }
   .panel-hero { padding: 0; }
-  .panel-hero .hero {
-    min-height: 100dvh; display: flex; align-items: center;
-    padding: 120px 24px 72px; overflow: hidden;
+  .hero.panel-hero {
+    min-height: 100dvh; display: flex; flex-direction: column;
+    padding: 140px 24px 88px; overflow: hidden;
+  }
+  /* margin-block:auto = 공간이 있으면 중앙, 내용이 넘치면 0이 되어 항상 내비 아래에서 시작 */
+  .hero.panel-hero .hero-grid { margin-block: auto; width: 100%; }
+  @media (max-width: 767px) {
+    .hero.panel-hero { padding: 112px 24px 72px; }
   }
   .panel .cat-strip, .panel .products, .panel .spotlight, .panel .support { padding-top: 0; }
   .panel .spotlight { min-height: calc(100dvh - 192px); display: flex; align-items: center; padding-bottom: 0; }

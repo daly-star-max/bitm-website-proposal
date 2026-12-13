@@ -500,6 +500,16 @@
     .hud-count { min-width: 44px; padding: 0 2px; font-size: 11px; }
     .panel { padding-top: 88px; }
   }
+
+  /* ===== v13: 토스트 숨김 보정 ===== */
+  .toast {
+    opacity: 0; visibility: hidden; transform: translate(-50%, 160px);
+    transition: transform 180ms var(--ease-out), opacity 180ms var(--ease-out), visibility 0s linear 180ms;
+  }
+  .toast.show {
+    opacity: 1; visibility: visible; transform: translate(-50%, 0);
+    transition: transform 260ms var(--ease-out), opacity 260ms var(--ease-out), visibility 0s;
+  }
 </style>
 </head>
 <body>
@@ -1139,8 +1149,11 @@
     showToast('찜을 해제했습니다 · ' + n);
   });
   document.getElementById('savedAllCart').addEventListener('click', function () {
+    var btn = this;
     Array.from(saved).forEach(function (n) { addToCart(n, null); });
-    showToast(saved.size + '개 제품을 장바구니에 담았습니다');
+    var orig = btn.textContent;
+    btn.textContent = '담았습니다 ✓';
+    setTimeout(function () { btn.textContent = orig; }, 1500);
   });
 
   // ===== 비교 =====
@@ -1575,7 +1588,6 @@
       btn.classList.add('added');
       setTimeout(function () { btn.textContent = orig; btn.classList.remove('added'); }, 1500);
     }
-    showToast('장바구니에 담겼습니다 · ' + name);
   }
   document.getElementById('spotCart').addEventListener('click', function () { addToCart('Newsync P25G380', this); });
   document.getElementById('cartBtn').addEventListener('click', function () {

@@ -283,6 +283,52 @@
   }
   #products:focus-visible { outline: 2px solid rgba(255,255,255,.45); outline-offset: -2px; }
   .hero-card { touch-action: pan-y; }
+
+  /* ===== v7: CTA · 정렬 · 카드 v2 ===== */
+  .hero-cta { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+  .btn-primary, .btn-ghost {
+    border-radius: 9999px; min-height: 46px; font-size: 14px;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: transform 160ms var(--ease-out), opacity 160ms var(--ease-out), background-color 180ms var(--ease-out);
+  }
+  .btn-primary { background: #fff; color: #000; font-weight: 700; padding: 12px 20px; }
+  .btn-ghost { border: 1px solid rgba(255,255,255,.24); color: #fff; font-weight: 500; padding: 12px 18px; }
+  @media (hover: hover) and (pointer: fine) { .btn-ghost:hover { background: rgba(255,255,255,.08); } }
+  .btn-primary:active, .btn-ghost:active { transform: scale(.97); }
+  .hero-trust { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 14px; font-size: 12px; color: rgba(255,255,255,.62); list-style: none; }
+  .hero-trust li { display: flex; align-items: center; gap: 6px; }
+  .hero-trust li::before { content: ''; width: 4px; height: 4px; border-radius: 9999px; background: rgba(255,255,255,.35); }
+
+  .sort-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+  .sort-chip {
+    border-radius: 9999px; padding: 10px 16px; min-height: 44px;
+    display: inline-flex; align-items: center; font-size: 13px; font-weight: 500;
+    color: rgba(255,255,255,.75); border: 1px solid rgba(255,255,255,.16);
+    transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 160ms var(--ease-out);
+  }
+  .sort-chip:active { transform: scale(.97); }
+  .sort-chip.active { background: #fff; color: #000; border-color: #fff; }
+  @media (hover: hover) and (pointer: fine) { .sort-chip:not(.active):hover { color: #fff; border-color: rgba(255,255,255,.4); } }
+
+  .card-media { position: relative; }
+  .card-img { display: block; }
+  .wish {
+    position: absolute; top: 12px; right: 12px; z-index: 2;
+    width: 44px; height: 44px; border-radius: 9999px;
+    background: rgba(255,255,255,.92); color: #111; display: grid; place-items: center;
+    transition: background-color 180ms var(--ease-out), color 180ms var(--ease-out), transform 160ms var(--ease-out);
+  }
+  .wish:active { transform: scale(.92); }
+  .wish.saved { background: #000; color: #fff; }
+  .wish.saved svg path { fill: currentColor; }
+  .card-specs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .spec-chip {
+    font-size: 11px; font-weight: 500; color: rgba(255,255,255,.7);
+    border: 1px solid rgba(255,255,255,.16); border-radius: 9999px;
+    padding: 3px 9px; min-height: 24px; display: inline-flex; align-items: center; letter-spacing: -.01em;
+  }
+  .card-price { font-size: 21px; letter-spacing: -.02em; }
+  .card-price span { font-size: 12px; }
 </style>
 </head>
 <body>
@@ -343,6 +389,15 @@
         <button class="chip" type="button" data-goto-filter="slim">슬림·오피스</button>
         <button class="chip" type="button" data-goto-search="화이트">화이트 모델</button>
       </div>
+      <div class="hero-cta">
+        <button class="btn-primary" type="button" data-cta="all">전체 모니터 보기 →</button>
+        <button class="btn-ghost" type="button" data-cta="saved">찜한 제품 보기 ♥</button>
+      </div>
+      <ul class="hero-trust" aria-label="구매 안내">
+        <li>정품 보증</li>
+        <li>무상 A/S</li>
+        <li>기업·기관 납품</li>
+      </ul>
       <div class="hero-stats">
         <div><div class="num">172종</div><div class="lbl">게이밍 모니터</div></div>
         <div><div class="num">81종</div><div class="lbl">고해상도 모니터</div></div>
@@ -411,6 +466,13 @@
         <button class="filter-btn liquid-glass" type="button" data-filter="hires" aria-pressed="false">고해상도</button>
         <button class="filter-btn liquid-glass" type="button" data-filter="slim" aria-pressed="false">슬림·오피스</button>
       </div>
+    </div>
+    <div class="sort-bar" id="sortBar" role="group" aria-label="정렬 및 저장 필터">
+      <button class="sort-chip active" type="button" data-sort="featured" aria-pressed="true">추천</button>
+      <button class="sort-chip" type="button" data-sort="price-asc" aria-pressed="false">가격 낮은순</button>
+      <button class="sort-chip" type="button" data-sort="price-desc" aria-pressed="false">가격 높은순</button>
+      <button class="sort-chip" type="button" data-sort="hz-desc" aria-pressed="false">주사율 높은순</button>
+      <button class="sort-chip" type="button" id="savedToggle" aria-pressed="false">찜한 제품만 ♥</button>
     </div>
     <p class="result-info" id="resultInfo"></p>
     <p class="sr-only" id="resultLive" aria-live="polite" aria-atomic="true"></p>
@@ -588,6 +650,10 @@
   var currentFilter = 'all';
   var currentQuery = '';
   var liveTimer = null;
+  var currentSort = 'featured';
+  var savedOnly = false;
+  var saved = new Set();
+  try { saved = new Set(JSON.parse(localStorage.getItem('bitm_saved') || '[]')); } catch (e) {}
 
   // ===== 히어로 대표 제품 로테이터 =====
   var featuredIdx = [0, 5, 6];
@@ -688,13 +754,23 @@
   var grid = document.getElementById('productGrid');
   var resultInfo = document.getElementById('resultInfo');
   function matches(p) {
+    if (savedOnly && !saved.has(p.name)) return false;
     var okFilter = currentFilter === 'all' || p.cat === currentFilter;
     var q = currentQuery.trim().toLowerCase();
     var okQuery = !q || (p.name + ' ' + p.spec + ' ' + CAT_LABEL[p.cat]).toLowerCase().indexOf(q) > -1;
     return okFilter && okQuery;
   }
+  function priceOf(p) { return parseInt(p.price.replace(/[^0-9]/g, ''), 10) || 0; }
+  function hzOf(p) { var m = p.spec.match(/(\d+)Hz/); return m ? parseInt(m[1], 10) : 0; }
+  function sortList(list) {
+    var arr = list.slice();
+    if (currentSort === 'price-asc') arr.sort(function (a, b) { return priceOf(a) - priceOf(b); });
+    else if (currentSort === 'price-desc') arr.sort(function (a, b) { return priceOf(b) - priceOf(a); });
+    else if (currentSort === 'hz-desc') arr.sort(function (a, b) { return hzOf(b) - hzOf(a); });
+    return arr;
+  }
   function renderGrid(animate) {
-    var list = PRODUCTS.filter(matches);
+    var list = sortList(PRODUCTS.filter(matches));
     grid.classList.toggle('no-anim', animate === false);
     resultInfo.textContent = list.length + '개 제품' + (currentQuery ? ' · "' + currentQuery + '" 검색 결과' : '');
     clearTimeout(liveTimer);
@@ -704,19 +780,28 @@
     if (!list.length) {
       grid.innerHTML = '<div class="empty liquid-glass"><p>조건에 맞는 모니터가 없습니다.</p><p class="empty-sub">검색어를 바꾸거나 카테고리를 선택해 보세요.</p><button class="btn-glass liquid-glass" type="button" data-reset>검색 초기화</button></div>';
       grid.querySelector('[data-reset]').addEventListener('click', function () {
-        currentQuery = ''; searchInput.value = ''; setFilter('all'); scrollToProducts();
+        currentQuery = ''; searchInput.value = '';
+        savedOnly = false; savedToggle.classList.remove('active'); savedToggle.setAttribute('aria-pressed', 'false');
+        setFilter('all'); scrollToProducts();
       });
       return;
     }
     grid.innerHTML = list.map(function (p, i) {
+      var isSaved = saved.has(p.name);
+      var chips = p.spec.split(' · ').slice(0, 3).map(function (s) { return '<span class="spec-chip">' + s + '</span>'; }).join('');
       return '<article class="card liquid-glass" style="animation-delay:' + ((i % 4) * 0.045) + 's">' +
-        '<a class="card-img" href="' + p.link + '" target="_blank" rel="noopener">' +
-          '<span class="tag ' + p.cat + '">' + CAT_LABEL[p.cat] + '</span>' +
-          '<img width="500" height="500" decoding="async" src="' + p.img + '" alt="' + p.name + ' 실제 제품 사진" loading="lazy" />' +
-        '</a>' +
+        '<div class="card-media">' +
+          '<a class="card-img" href="' + p.link + '" target="_blank" rel="noopener">' +
+            '<span class="tag ' + p.cat + '">' + CAT_LABEL[p.cat] + '</span>' +
+            '<img width="500" height="500" decoding="async" src="' + p.img + '" alt="' + p.name + ' 실제 제품 사진" loading="lazy" />' +
+          '</a>' +
+          '<button class="wish' + (isSaved ? ' saved' : '') + '" type="button" data-wish="' + p.name + '" aria-pressed="' + isSaved + '" aria-label="' + p.name + ' 찜하기">' +
+            '<svg aria-hidden="true" focusable="false" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20s-7-4.35-7-9.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7 3.5C19 15.65 12 20 12 20Z"/></svg>' +
+          '</button>' +
+        '</div>' +
         '<div class="card-body">' +
           '<div class="card-name">' + p.name + '</div>' +
-          '<div class="card-spec">' + p.spec + '</div>' +
+          '<div class="card-specs">' + chips + '</div>' +
           '<div class="card-price">' + p.price + ' <span>원</span></div>' +
           '<div class="card-btns">' +
             '<a class="btn-detail" href="' + p.link + '" target="_blank" rel="noopener">상세 보기</a>' +
@@ -732,6 +817,8 @@
     var params = new URLSearchParams();
     if (currentFilter !== 'all') params.set('cat', currentFilter);
     if (currentQuery.trim()) params.set('q', currentQuery.trim());
+    if (currentSort !== 'featured') params.set('sort', currentSort);
+    if (savedOnly) params.set('saved', '1');
     var qs = params.toString();
     history.replaceState(null, '', qs ? '?' + qs : location.pathname);
   }
@@ -745,6 +832,45 @@
     syncUrl();
     renderGrid();
   }
+  function setSort(v) {
+    currentSort = v;
+    document.querySelectorAll('[data-sort]').forEach(function (b) {
+      var on = b.getAttribute('data-sort') === v;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    syncUrl(); renderGrid();
+  }
+  document.getElementById('sortBar').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-sort]');
+    if (b) setSort(b.getAttribute('data-sort'));
+  });
+  var savedToggle = document.getElementById('savedToggle');
+  function setSavedOnly(v) {
+    savedOnly = v;
+    savedToggle.classList.toggle('active', v);
+    savedToggle.setAttribute('aria-pressed', v ? 'true' : 'false');
+    syncUrl(); renderGrid();
+  }
+  savedToggle.addEventListener('click', function () { setSavedOnly(!savedOnly); });
+  document.querySelectorAll('[data-cta]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      if (b.getAttribute('data-cta') === 'saved') { setSavedOnly(true); }
+      else { setSavedOnly(false); setFilter('all'); }
+      scrollToProducts();
+    });
+  });
+  grid.addEventListener('click', function (e) {
+    var w = e.target.closest('[data-wish]');
+    if (!w) return;
+    var name = w.getAttribute('data-wish');
+    if (saved.has(name)) saved.delete(name); else saved.add(name);
+    try { localStorage.setItem('bitm_saved', JSON.stringify(Array.from(saved))); } catch (err) {}
+    w.classList.toggle('saved', saved.has(name));
+    w.setAttribute('aria-pressed', saved.has(name) ? 'true' : 'false');
+    showToast(saved.has(name) ? '찜한 제품에 담았습니다 · ' + name : '찜을 해제했습니다 · ' + name);
+    if (savedOnly) renderGrid();
+  });
   document.getElementById('filters').addEventListener('click', function (e) {
     var b = e.target.closest('.filter-btn');
     if (b) setFilter(b.getAttribute('data-filter'));
@@ -769,7 +895,21 @@
     var params = new URLSearchParams(location.search);
     var cat = params.get('cat');
     var q = params.get('q') || '';
+    var sort = params.get('sort');
     if (q) { currentQuery = q; searchInput.value = q; }
+    if (params.get('saved') === '1') {
+      savedOnly = true;
+      savedToggle.classList.add('active');
+      savedToggle.setAttribute('aria-pressed', 'true');
+    }
+    if (sort && ['price-asc', 'price-desc', 'hz-desc'].indexOf(sort) > -1) {
+      currentSort = sort;
+      document.querySelectorAll('[data-sort]').forEach(function (b) {
+        var on = b.getAttribute('data-sort') === sort;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
     if (cat && ['gaming', 'hires', 'slim'].indexOf(cat) > -1) { setFilter(cat); }
     else { renderGrid(); }
   })();
@@ -795,6 +935,12 @@
   // ===== 장바구니 (로컬 데모) =====
   var cartCount = 0, toastTimer = null;
   var toast = document.getElementById('toast');
+  function showToast(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+  }
   function addToCart(name, btn) {
     cartCount++;
     var badge = document.getElementById('cartCount');
@@ -806,10 +952,7 @@
       btn.classList.add('added');
       setTimeout(function () { btn.textContent = orig; btn.classList.remove('added'); }, 1500);
     }
-    toast.textContent = '장바구니에 담겼습니다 · ' + name;
-    toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+    showToast('장바구니에 담겼습니다 · ' + name);
   }
   document.getElementById('spotCart').addEventListener('click', function () { addToCart('Newsync P25G380', this); });
   document.getElementById('cartBtn').addEventListener('click', function () {
